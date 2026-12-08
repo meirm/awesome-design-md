@@ -4,7 +4,7 @@ name: PolygonIA Analysis
 analyzedBy: meirm (source-code analysis of the PolygonIA application)
 license: "First-party analysis of CyborgFi's PolygonIA codebase (src/styles.css + src/temas). Internal use."
 # Analyzed from the application source, not from a public marketing site. Keep the analyzedBy and license lines when copying or sharing this file.
-description: "An analysis of PolygonIA's design language — a dense, operational intelligence workspace for CDR analysis on cool midnight-navy surfaces, where one bright cyan carries every action, IBM Plex Sans runs at a small 13px base, IBM Plex Mono renders every figure, controls keep sharp 2–4px corners, and a six-theme semantic token system (BigBrother, Operacional, Aurora, Electron, Glow, Matrix) remaps the same vocabulary without touching layout."
+description: "An analysis of PolygonIA's design language — a dense, operational intelligence workspace for CDR analysis on cool midnight-navy surfaces, where one bright cyan carries every action, IBM Plex Sans runs at a small 13px base, IBM Plex Mono renders every figure, controls keep sharp 2–4px corners, and a three-theme, two-scheme semantic token system (BigBrother, Aurora, Matrix — each in a light and a dark scheme) remaps the same vocabulary without touching layout."
 
 colors:
   primary: "#00cee0"
@@ -286,7 +286,7 @@ PolygonIA is an operational intelligence workspace — a dense, dark, tool-first
 
 Color is deliberately single-accent. Surfaces form a cool midnight-navy family (near-black `#000717` ground, slightly lifted cards and popovers, one `#061c34` raised surface), borders are a lighter navy hairline, and one bright cyan (`{colors.primary}` — `#00cee0`) carries every action: primary buttons, focus rings, links, active states, chart lead series, and the "IA" half of the wordmark. Warmth exists only as semantic signal — red for destructive and severity-high, amber for severity-medium and recommendations, green for conclusions and active status.
 
-The distinctive architectural fact: the interface is built entirely on **semantic tokens, not fixed colors**. The same vocabulary (`--background`, `--card`, `--primary`, `--muted-foreground`…) is remapped at runtime by a six-theme engine (BigBrother baseline, Operacional, Aurora, Electron, Glow, Matrix) loaded from JSON files — layout, spacing, and componentry never change. `text-2xs`-style micro labels, mono figures, and small 2–4px corner radii keep the language precise and instrument-like across all themes.
+The distinctive architectural fact: the interface is built entirely on **semantic tokens, not fixed colors**. The same vocabulary (`--background`, `--card`, `--primary`, `--muted-foreground`…) is remapped at runtime by a three-theme, two-scheme engine (BigBrother baseline, Aurora, Matrix — each with a `claro` and an `oscuro` scheme) loaded from JSON files — layout, spacing, and componentry never change. `text-2xs`-style micro labels, mono figures, and small 2–4px corner radii keep the language precise and instrument-like across all themes.
 
 **Key Characteristics:**
 - Midnight-navy surface ladder (`{colors.background}` → `{colors.card}` → `{colors.surface}` → `{colors.surface-2}`) with `{colors.border}` hairlines instead of shadows.
@@ -350,7 +350,7 @@ IBM Plex Sans for everything human (weights 400–700 loaded), IBM Plex Mono for
 The scale is intentionally compressed: `text-xs` (12px) is the single most used size in the codebase, `text-sm` (14px) second, and display sizes stop at 24px. Weight does the hierarchy work (400 → 500 → 600; 700 only in micro controls), not size. Mono is never decorative — it means "this is a measured value." Small text carries status color, not size changes.
 
 ### Note on Font Substitutes
-IBM Plex Sans and IBM Plex Mono are free Google Fonts; no substitution needed. Theme alternates swap the stack: Inter (Glow, Operacional), Ubuntu (Aurora), JetBrains Mono as the full sans (Electron), Chakra Petch for headings (Glow).
+IBM Plex Sans and IBM Plex Mono are free Google Fonts; no substitution needed. Of the three themes only Aurora swaps the stack: it declares Ubuntu for sans, then `Source Sans 3`, then IBM Plex Sans — Ubuntu is not bundled with the app, so on a machine without it Aurora renders in IBM Plex Sans. BigBrother and Matrix keep IBM Plex Sans/Mono; Matrix scales the whole type scale to 0.95×.
 
 ## Layout
 
@@ -380,7 +380,7 @@ The baseline theme is nearly flat: hierarchy comes from the navy surface ladder 
 - **Map tooltips/event cards** — `0 6px 18px rgb(0 0 0 / 0.45)`.
 - **Map controls** — `0 1px 4px rgb(0 0 0 / 0.24)`.
 
-Theme token `profundidad.shadow` (sm/md/lg) lets light themes soften shadows (`0 1px 2px` / `0 3px 10px` / `0 10px 24px` at 7–12% opacity). Decorative depth is reserved for the themed variants: Glow adds a cyan bloom and 40px grid; Electron adds CRT scanlines and a perspective floor grid; both are pointer-events-none overlays that never affect layout. Popover backdrops are a flat `oklch(0 0 0 / 0.6)`.
+Theme token `profundidad.shadow` (sm/md/lg) belongs to the scheme, not the theme: each light scheme softens shadows (`0 1px 2px` / `0 3px 10px` / `0 10px 24px` at 7–12% opacity in BigBrother claro, Aurora claro and Matrix claro) while its dark sibling keeps deep, near-black shadows. Page-level decoration is rare and always pointer-events-none: Aurora claro lays a restrained red-dodge wash behind the canvas. Popover backdrops are a flat `oklch(0 0 0 / 0.6)`.
 
 ## Shapes
 
@@ -392,7 +392,7 @@ Baseline `--radius` is 0.25rem (4px):
 - **Copiloto launcher, avatars** (`{rounded.full}`): pill — the only fully round element.
 - Sticky notes: 2px with a 1px dark ring.
 
-Themes retune the same scale: Electron and Matrix drop to 2px (near-square), Aurora 6px, Operacional 8px. Glow stays at 4px.
+Themes retune the same scale through `forma.radius`, which is identity and therefore identical in both schemes: Matrix drops to 2px (near-square), Aurora rises to 6px, BigBrother keeps 4px.
 
 ### Map Geometry
 Leaflet tiles are desaturated and inverted for dark themes (`grayscale(100%) invert(100%) brightness(72%)`), event markers sit in 6px tooltip cards, and measurement labels are mono 11px with a 1px primary border.
@@ -447,16 +447,18 @@ Leaflet tiles are desaturated and inverted for dark themes (`grayscale(100%) inv
 - `{colors.card}` strip, 30px buttons, 11px bold labels, active = `{colors.primary}` fill with dark label; zoom buttons 38px squares; scale line mono 11px on `{colors.card}` 88%.
 
 ### Theme Variants
-The token engine remaps the entire palette at runtime (user > site > baseline precedence; themes are validated JSON in `src/temas/`):
+The token engine remaps the entire palette at runtime (user > site > baseline precedence; themes are validated JSON in `src/temas/`). Three themes, each shipping **both schemes** — `claro` and `oscuro` — and declaring every colour key in each (58 keys; every palette is gated to WCAG AA by the theme test suite). Identity (type, spacing scale, radius, motion) lives at theme level and never varies by scheme; only color and shadows (`profundidad`) do.
+
+**Mode** — `claro` / `oscuro` / `sistema` — is the user's choice, independent of the theme. The account menu carries a segmented **Sun / Moon / Monitor** row (Light / Dark / System) above a **Theme ▸** submenu listing the three themes; Preferences offers the same pair as radio cards. `sistema` (the default) follows the OS `prefers-color-scheme` live, without a reload. The resolved scheme is written as `data-esquema` on `<html>` beside `data-tema`; scheme-specific CSS keys on those two attributes, never on a `.dark` class.
 
 | Theme | Scheme | Ground | Primary | Type | Radius | Character |
 |---|---|---|---|---|---|---|
-| **BigBrother** (baseline) | dark | #000717 navy | #00cee0 cyan | IBM Plex Sans/Mono | 4px | The default instrument panel |
-| **Operacional** | light | #f4f7fb paper | #0073e9 cobalt | Inter | 8px | Day-shift office mode, soft 7–12% shadows |
-| **Aurora** | light | #f8f3f8 mauve paper | #df500c aubergine-orange | Ubuntu | 6px | Ubuntu-brand warmth, aubergine map tint, red-dodge wash |
-| **Electron** | dark | #01060f near-black | #00e4ff circuit cyan | JetBrains Mono | 2px | CRT HUD: scanlines, perspective grid, amber POLYGON wordmark |
-| **Glow** | dark | #030915 navy | #00f1fb neon cyan | Inter + Chakra Petch headings | 4px | Cyber grid, bloom glows on nav controls |
-| **Matrix** | dark | #030b04 black-green | #6fc884 phosphor green | IBM Plex | 2px | Terminal green, green-tinted map tiles |
+| **BigBrother** (baseline) | dark (`oscuro`) | #000717 navy | #00cee0 cyan | IBM Plex Sans/Mono | 4px | The default instrument panel; identical to `:root`, the no-JS floor |
+| **BigBrother** (baseline) | light (`claro`) | #f2f5f9 cool paper | #117780 darkened cyan | IBM Plex Sans/Mono | 4px | Paper counterpart: navy ink #0d1c2a, white cards, soft 7–12% navy shadows |
+| **Aurora** | light (`claro`) | #f8f3f8 mauve paper | #b13e06 Yaru orange | Ubuntu (IBM Plex Sans fallback) | 6px | Ubuntu-brand warmth, aubergine signals, aubergine map tint, red-dodge wash |
+| **Aurora** | dark (`oscuro`) | #160b15 aubergine | #fc8a61 Yaru orange | Ubuntu (IBM Plex Sans fallback) | 6px | Yaru Dark: aubergine surfaces, orange actions, dark ink on filled buttons |
+| **Matrix** | dark (`oscuro`) | #030b04 black-green | #6fc884 phosphor green | IBM Plex Sans/Mono at 0.95× | 2px | Terminal green; charts and signals in a green band around 150° |
+| **Matrix** | light (`claro`) | #edf6ee pale green paper | #0b6d32 darkened phosphor | IBM Plex Sans/Mono at 0.95× | 2px | Paper terminal: green ink #255d34 on pale green paper, grey-green borders |
 
 ## Do's and Don'ts
 
